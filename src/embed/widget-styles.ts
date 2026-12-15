@@ -4,7 +4,7 @@ export const WIDGET_CSS = `
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 1rem;
+  gap: var(--an-gap);
   --an-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --an-font-family-title: var(--an-font-family);
   --an-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -15,6 +15,13 @@ export const WIDGET_CSS = `
   --an-font-weight-body: 400;
   --an-font-weight-emphasis: 600;
   --an-letter-spacing: normal;
+  --an-space-xs: 0.25rem;
+  --an-space-sm: 0.5rem;
+  --an-space-md: 0.75rem;
+  --an-space-lg: 1rem;
+  --an-space-xl: 1.25rem;
+  --an-gap: 1rem;
+  --an-padding: 1rem;
   --an-widget-bg: rgb(255 255 255 / 0.9);
   --an-widget-border: #e8e4df;
   --an-widget-shadow: 0 1px 2px rgb(28 25 23 / 0.06);
@@ -65,7 +72,7 @@ export const WIDGET_CSS = `
   border: 1px solid var(--an-widget-border);
   border-radius: var(--an-widget-radius);
   background: var(--an-widget-bg);
-  padding: 1rem;
+  padding: var(--an-padding);
   font-family: var(--an-font-family);
   font-size: var(--an-font-size);
   font-weight: var(--an-font-weight-body);
@@ -89,18 +96,18 @@ export const WIDGET_CSS = `
 .an-widget__connection {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
+  gap: var(--an-space-md);
 }
 .an-widget__header {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.625rem;
+  gap: var(--an-space-sm);
 }
 .an-widget__header-top {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: var(--an-space-md);
 }
 .an-widget__copy {
   flex: 1;
@@ -317,7 +324,7 @@ export const WIDGET_CSS = `
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: var(--an-space-sm);
   flex: 1;
   min-width: 0;
   margin-top: 0;
@@ -393,9 +400,9 @@ export const WIDGET_CSS = `
   text-decoration: underline;
 }
 .an-widget__sync {
-  margin-top: 1rem;
+  margin-top: var(--an-gap);
   border-radius: calc(var(--an-widget-radius) * 0.75);
-  padding: 0.75rem 0.875rem;
+  padding: var(--an-space-md) var(--an-space-md);
 }
 .an-widget__sync--syncing {
   border: 1px solid var(--an-sync-syncing-border);

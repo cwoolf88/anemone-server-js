@@ -100,13 +100,18 @@ export {
   applyWidgetPalette,
   clearWidgetPalette,
   resolveWidgetPalette,
+  resolveWidgetThemeMode,
 } from "./themes.js";
 export type {
+  ResolveWidgetPaletteOptions,
   WidgetFontPalette,
   WidgetPalette,
+  WidgetSpacingPalette,
   WidgetTheme,
+  WidgetThemeMode,
   WidgetThemeName,
 } from "./themes.js";
+export { inferWidgetPaletteFromHost } from "./host-theme.js";
 export {
   invalidatePrimarySessionCache,
   primarySessionMatchesTenant,
