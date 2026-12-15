@@ -1,3 +1,5 @@
+import { inferWidgetPaletteFromHost } from "./host-theme.js";
+
 /** Typography tokens for the widget embed. */
 export type WidgetFontPalette = {
   fontFamily: string;
@@ -12,53 +14,68 @@ export type WidgetFontPalette = {
   letterSpacing: string;
 };
 
-/**
- * Color + typography tokens for the widget. Override any key when initializing the embed.
- */
-export type WidgetPalette = WidgetFontPalette & {
-  widgetBg: string;
-  widgetBorder: string;
-  widgetShadow: string;
-  widgetRadius: string;
-  widgetBackdropBlur: string;
-  ink: string;
-  muted: string;
-  error: string;
-  badgeMutedBg: string;
-  badgeMutedText: string;
-  badgeMutedRing: string;
-  badgeInfoBg: string;
-  badgeInfoText: string;
-  badgeSuccessBg: string;
-  badgeSuccessText: string;
-  btnPrimaryBg: string;
-  btnPrimaryHover: string;
-  btnPrimaryText: string;
-  btnSecondaryBg: string;
-  btnSecondaryBorder: string;
-  btnSecondaryHover: string;
-  btnSecondaryText: string;
-  btnShadow: string;
-  hint: string;
-  syncSyncingBorder: string;
-  syncSyncingBg: string;
-  syncSyncingText: string;
-  syncSyncedBorder: string;
-  syncSyncedBg: string;
-  syncSyncedText: string;
-  syncQueuedBorder: string;
-  syncQueuedBg: string;
-  syncQueuedText: string;
-  syncFailedBorder: string;
-  syncFailedBg: string;
-  syncFailedText: string;
-  retryBorder: string;
-  retryText: string;
-  retryHoverBg: string;
-  errorMessageBg: string;
-  ghostBase: string;
-  ghostShine: string;
+/** Spacing tokens for the widget embed. */
+export type WidgetSpacingPalette = {
+  spaceXs: string;
+  spaceSm: string;
+  spaceMd: string;
+  spaceLg: string;
+  spaceXl: string;
+  gap: string;
+  padding: string;
 };
+
+/**
+ * Color + typography + spacing tokens for the widget.
+ * Override any key when initializing the embed in `custom` mode.
+ */
+export type WidgetPalette = WidgetFontPalette &
+  WidgetSpacingPalette & {
+    widgetBg: string;
+    widgetBorder: string;
+    widgetShadow: string;
+    widgetRadius: string;
+    widgetBackdropBlur: string;
+    ink: string;
+    muted: string;
+    error: string;
+    badgeMutedBg: string;
+    badgeMutedText: string;
+    badgeMutedRing: string;
+    badgeInfoBg: string;
+    badgeInfoText: string;
+    badgeSuccessBg: string;
+    badgeSuccessText: string;
+    btnPrimaryBg: string;
+    btnPrimaryHover: string;
+    btnPrimaryText: string;
+    btnSecondaryBg: string;
+    btnSecondaryBorder: string;
+    btnSecondaryHover: string;
+    btnSecondaryText: string;
+    btnShadow: string;
+    hint: string;
+    syncSyncingBorder: string;
+    syncSyncingBg: string;
+    syncSyncingText: string;
+    syncSyncedBorder: string;
+    syncSyncedBg: string;
+    syncSyncedText: string;
+    syncQueuedBorder: string;
+    syncQueuedBg: string;
+    syncQueuedText: string;
+    syncFailedBorder: string;
+    syncFailedBg: string;
+    syncFailedText: string;
+    retryBorder: string;
+    retryText: string;
+    retryHoverBg: string;
+    errorMessageBg: string;
+    ghostBase: string;
+    ghostShine: string;
+  };
+
+export type WidgetThemeMode = "auto" | "custom";
 
 export type WidgetThemeName =
   | "default"
@@ -68,14 +85,28 @@ export type WidgetThemeName =
   | "vibrant"
   | "corporate";
 
-/** Preset + optional token overrides. */
+/**
+ * Theme configuration for the packaged widget.
+ *
+ * - `auto` (default): sample colors, fonts, and spacing from surrounding content.
+ * - `custom`: use a preset and/or explicit token overrides.
+ *
+ * Legacy preset strings (`"dark"`, …) and `{ preset, colors, fonts }` objects map to
+ * `custom` mode for backward compatibility.
+ */
 export type WidgetTheme =
+  | WidgetThemeMode
   | WidgetThemeName
   | {
+      /** Defaults to `auto` when omitted and no custom tokens/preset are set. */
+      mode?: WidgetThemeMode;
+      /** Used in `custom` mode. Defaults to `default`. */
       preset?: WidgetThemeName;
       colors?: Partial<WidgetPalette>;
       /** Shorthand for typography-only overrides (merged with `colors`). */
       fonts?: Partial<WidgetFontPalette>;
+      /** Shorthand for spacing-only overrides (merged with `colors`). */
+      spacing?: Partial<WidgetSpacingPalette>;
     };
 
 const FONT_SYSTEM: WidgetFontPalette = {
@@ -94,8 +125,19 @@ const FONT_SYSTEM: WidgetFontPalette = {
   letterSpacing: "normal",
 };
 
+const SPACING_SYSTEM: WidgetSpacingPalette = {
+  spaceXs: "0.25rem",
+  spaceSm: "0.5rem",
+  spaceMd: "0.75rem",
+  spaceLg: "1rem",
+  spaceXl: "1.25rem",
+  gap: "1rem",
+  padding: "1rem",
+};
+
 const WARM_NEUTRAL: WidgetPalette = {
   ...FONT_SYSTEM,
+  ...SPACING_SYSTEM,
   widgetBg: "rgb(255 255 255 / 0.9)",
   widgetBorder: "#e8e4df",
   widgetShadow: "0 1px 2px rgb(28 25 23 / 0.06)",
@@ -340,6 +382,13 @@ const CSS_VAR_MAP: Record<keyof WidgetPalette, string> = {
   fontWeightBody: "--an-font-weight-body",
   fontWeightEmphasis: "--an-font-weight-emphasis",
   letterSpacing: "--an-letter-spacing",
+  spaceXs: "--an-space-xs",
+  spaceSm: "--an-space-sm",
+  spaceMd: "--an-space-md",
+  spaceLg: "--an-space-lg",
+  spaceXl: "--an-space-xl",
+  gap: "--an-gap",
+  padding: "--an-padding",
   widgetBg: "--an-widget-bg",
   widgetBorder: "--an-widget-border",
   widgetShadow: "--an-widget-shadow",
@@ -384,22 +433,75 @@ const CSS_VAR_MAP: Record<keyof WidgetPalette, string> = {
   ghostShine: "--an-ghost-shine",
 };
 
-export function resolveWidgetPalette(theme?: WidgetTheme): WidgetPalette {
+const PRESET_NAMES = new Set<string>(Object.keys(WIDGET_THEME_PRESETS));
+
+function hasCustomTokens(
+  theme: Exclude<WidgetTheme, string>,
+): boolean {
+  return (
+    theme.preset != null ||
+    theme.colors != null ||
+    theme.fonts != null ||
+    theme.spacing != null
+  );
+}
+
+/** Resolve whether the theme should inherit from the host page. */
+export function resolveWidgetThemeMode(theme?: WidgetTheme): WidgetThemeMode {
+  if (theme == null || theme === "auto") return "auto";
+  if (theme === "custom") return "custom";
+  if (typeof theme === "string") {
+    return PRESET_NAMES.has(theme) ? "custom" : "auto";
+  }
+  if (theme.mode === "custom") return "custom";
+  if (theme.mode === "auto") return "auto";
+  return hasCustomTokens(theme) ? "custom" : "auto";
+}
+
+function resolveCustomPalette(theme?: WidgetTheme): WidgetPalette {
   let preset: WidgetThemeName = "default";
   let overrides: Partial<WidgetPalette> | undefined;
 
-  if (theme == null) {
+  if (theme == null || theme === "auto" || theme === "custom") {
     return { ...WIDGET_THEME_PRESETS.default };
   }
   if (typeof theme === "string") {
-    preset = theme;
+    preset = PRESET_NAMES.has(theme) ? (theme as WidgetThemeName) : "default";
   } else {
     preset = theme.preset ?? "default";
-    overrides = { ...theme.colors, ...theme.fonts };
+    overrides = { ...theme.colors, ...theme.fonts, ...theme.spacing };
   }
 
   const base = WIDGET_THEME_PRESETS[preset] ?? WIDGET_THEME_PRESETS.default;
   return { ...base, ...overrides };
+}
+
+export type ResolveWidgetPaletteOptions = {
+  /** Mount host used to sample surrounding styles in `auto` mode. */
+  host?: HTMLElement | null;
+};
+
+/**
+ * Resolve the effective widget palette.
+ * Defaults to `auto` (match surrounding content) when `theme` is omitted.
+ */
+export function resolveWidgetPalette(
+  theme?: WidgetTheme,
+  options?: ResolveWidgetPaletteOptions,
+): WidgetPalette {
+  const mode = resolveWidgetThemeMode(theme);
+  if (mode === "auto") {
+    const host = options?.host;
+    if (host && typeof getComputedStyle === "function") {
+      try {
+        return inferWidgetPaletteFromHost(host, WIDGET_THEME_PRESETS.default);
+      } catch {
+        return { ...WIDGET_THEME_PRESETS.default };
+      }
+    }
+    return { ...WIDGET_THEME_PRESETS.default };
+  }
+  return resolveCustomPalette(theme);
 }
 
 export function applyWidgetPalette(host: HTMLElement, palette: WidgetPalette): void {

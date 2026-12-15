@@ -37,7 +37,8 @@ export function createAnemoneWidget(
 
   const container = resolveMount(options.mount);
   container.classList.add("an-widget-host");
-  const palette = resolveWidgetPalette(options.theme);
+  // Sample surrounding styles before applying tokens so `auto` mode sees the host page.
+  const palette = resolveWidgetPalette(options.theme, { host: container });
   applyWidgetPalette(container, palette);
 
   let integration!: ReturnType<typeof createAnemoneIntegration>;

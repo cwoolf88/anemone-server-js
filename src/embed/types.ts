@@ -166,9 +166,10 @@ export type AnemoneWidgetOptions = AnemoneIntegrationOptions & {
   /** Inject bundled stylesheet. Default true. */
   injectStyles?: boolean;
   /**
-   * Visual theme preset and/or custom palette tokens (colors + typography).
+   * Visual theme mode and tokens.
+   * Default: `auto` — match surrounding colors, fonts, and spacing.
+   * Use `custom` (or a preset string / `{ preset, colors, fonts, spacing }`) to override.
    * Presets: `default`, `minimal`, `dark`, `glass`, `vibrant`, `corporate`.
-   * Use `theme.fonts` or `theme.colors` for overrides (e.g. `fontFamily`, `fontSize`).
    */
   theme?: WidgetTheme;
 };
