@@ -1,4 +1,6 @@
 export type {
+  AccountDisconnectedEvent,
+  AccountDisconnectInitiator,
   AddressChangeHoldStatus,
   AddressChangeSecurityBlockCode,
   AddressUpdateFailureSource,

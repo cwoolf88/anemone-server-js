@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { WebhookVerificationError } from "./errors.js";
 import type {
+  AccountDisconnectedEvent,
   AnyVerifiedWebhookPayload,
   AutoConnectMatchRequestEvent,
   ContactChangeWebhookEvent,
@@ -116,7 +117,8 @@ export function parseContactWebhookPayload(json: string): VerifiedWebhookPayload
 
 /**
  * After signature verification, parse a supported primary→tenant event.
- * Supports `contact.changed` and `contact.update.reviewed`.
+ * Supports `contact.changed`, `contact.update.reviewed`,
+ * `account.email_match.requested`, and `account.disconnected`.
  */
 export function parseWebhookEvent(json: string): OutboundWebhookEvent {
   let data: unknown;
@@ -166,6 +168,32 @@ export function parseWebhookEvent(json: string): OutboundWebhookEvent {
       event: "account.email_match.requested",
       occurredAt: data.occurredAt,
       email: data.email,
+      correlationId: data.correlationId,
+    };
+    return out;
+  }
+  if (event === "account.disconnected") {
+    if (typeof data.occurredAt !== "string") {
+      throw new WebhookVerificationError("Missing occurredAt");
+    }
+    if (typeof data.externalUserId !== "string" || data.externalUserId.length === 0) {
+      throw new WebhookVerificationError("Missing externalUserId");
+    }
+    if (
+      data.initiatedBy !== "user" &&
+      data.initiatedBy !== "anemone" &&
+      data.initiatedBy !== "merchant"
+    ) {
+      throw new WebhookVerificationError("Invalid or missing initiatedBy");
+    }
+    if (typeof data.correlationId !== "string" || data.correlationId.length === 0) {
+      throw new WebhookVerificationError("Missing correlationId");
+    }
+    const out: AccountDisconnectedEvent = {
+      event: "account.disconnected",
+      occurredAt: data.occurredAt,
+      externalUserId: data.externalUserId,
+      initiatedBy: data.initiatedBy,
       correlationId: data.correlationId,
     };
     return out;

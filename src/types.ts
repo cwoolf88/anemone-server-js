@@ -29,7 +29,8 @@ export interface AddressPayload {
 export type OutboundWebhookEvent =
   | ContactChangeWebhookEvent
   | ContactUpdateReviewedEvent
-  | AutoConnectMatchRequestEvent;
+  | AutoConnectMatchRequestEvent
+  | AccountDisconnectedEvent;
 
 export interface ContactChangeWebhookEvent {
   /** Event name for routing/versioning */
@@ -77,6 +78,28 @@ export interface AutoConnectMatchRequestEvent {
   /** Verified Anemone email. Use only to check for an existing tenant account. */
   email: string;
   /** Primary-generated audit/correlation id for this one lookup. */
+  correlationId: string;
+}
+
+/**
+ * Who started a disconnect:
+ * - `user`: the end user clicked disconnect (in Anemone, or via your disconnect link).
+ * - `anemone`: Anemone support disconnected the account.
+ * - `merchant`: your team disconnected the account from the Anemone partner console.
+ */
+export type AccountDisconnectInitiator = "user" | "anemone" | "merchant";
+
+/**
+ * Fired when a user's link to your product is disconnected in Anemone. After this,
+ * Anemone stops sending `contact.changed` for the user until they reconnect.
+ * It is not sent when you mark the user deleted via the API, or when you disable
+ * the whole integration.
+ */
+export interface AccountDisconnectedEvent {
+  event: "account.disconnected";
+  occurredAt: string;
+  externalUserId: ExternalUserId;
+  initiatedBy: AccountDisconnectInitiator;
   correlationId: string;
 }
 
